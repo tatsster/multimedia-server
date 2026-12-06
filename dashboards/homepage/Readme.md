@@ -75,7 +75,21 @@ Glances is available for live host metrics from the Proxmox shell and is exposed
     description: Live Proxmox host metrics
 ```
 
-Top-row live PVE widgets are configured in `widgets.yaml` using the Glances info widget. `PVE Main` shows the CPU package temperature plus uptime by matching the `Package id` sensor label, and `PVE NVMe` shows the NVMe composite temperature by matching the `Composite` sensor label from `http://192.168.1.101:61208/api/4/sensors`. Use Beszel for history/alerts and Glances for live process/host details.
+Top-row live PVE widgets use Glances **5** (`version: 5` in `widgets.yaml`). `PVE Main` shows CPU temperature and uptime; `PVE NVMe` includes the `Composite` temperature sensor from `http://192.168.1.101:61208/api/5/sensors`. Existing Homepage info-widget matching includes default CPU core labels alongside the configured label. Use Beszel for history/alerts and Glances for live process/host details.
+
+Homepage 2.9.1 needs `patches/glances-v5.patch`: Glances 5 wraps sensor/filesystem lists in `data` and returns uptime as `{seconds}`. Apply this small API-route patch after a Homepage source update, until upstream supports those shapes. No extra proxy/service is used. On CT112, current source/config root is `/opt/homepage`:
+
+```bash
+cd /opt/homepage
+# Copy patches/ from this repository to /root/homepage-glances-patches first.
+git apply --check /root/homepage-glances-patches/glances-v5.patch
+git apply /root/homepage-glances-patches/glances-v5.patch
+node /root/homepage-glances-patches/glances-v5.test.cjs
+pnpm build
+systemctl restart homepage
+```
+
+Temporarily allocate 4 GB RAM during the build, then restore 2 GB. If `git` is not installed, use `patch -p1 --dry-run` then `patch -p1` with the patch on stdin. Do not apply twice. Verify both `/api/widgets/glances?index=2&version=5&cputemp=true&uptime=true` and `index=3` return sensor arrays and a string uptime. Glances health is `/healthz` or `/status`; `/api/5/status` does not exist.
 
 ## Environment variables / secrets
 

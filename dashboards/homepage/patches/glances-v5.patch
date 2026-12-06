@@ -1,0 +1,23 @@
+--- a/src/pages/api/widgets/glances.js
++++ b/src/pages/api/widgets/glances.js
+@@ -42,7 +42,19 @@
+     throw new Error(errorMessage);
+   }
+ 
+-  return JSON.parse(Buffer.from(data).toString());
++  const result = JSON.parse(Buffer.from(data).toString());
++  if (Number(privateWidgetOptions.version) >= 5) {
++    if (endpoint === "sensors" || endpoint === "fs") {
++      return result.data;
++    }
++    if (endpoint === "uptime") {
++      const seconds = Math.floor(result.seconds);
++      const days = Math.floor(seconds / 86400);
++      const time = [Math.floor((seconds % 86400) / 3600), Math.floor((seconds % 3600) / 60), seconds % 60];
++      return `${days} days, ${time.map((part) => String(part).padStart(2, "0")).join(":")}`;
++    }
++  }
++  return result;
+ }
+ 
+ async function handler(req, res) {
