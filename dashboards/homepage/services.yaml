@@ -149,6 +149,11 @@
         siteMonitor: http://192.168.1.102:8080
         description: FileBrowser Quantum
 
+    - Stirling-PDF:
+        icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/stirling-pdf.webp
+        href: https://ilovepdf.liftlab.dev
+        description: PDF tools and page-to-image conversion
+
 - Ops:
     - Dockge:
         icon: dockge.png
