@@ -57,6 +57,8 @@ For GPU passthrough to media/Jellyfin/Tdarr containers, see [`../services/media-
 
 ## Canonical LXC map
 
+CTs 100–119 use `192.168.1.(CT ID + 2)`. Proxy (CT 201) and PBS (CT 250) keep their ID as the last octet.
+
 | CT ID | Name | Target IP | Creation method | Role | Key ports | Host mounts / devices | Guide / script |
 |---|---|---|---|---|---|---|---|
 | 100 | ubuntu | `192.168.1.102` | Existing manual / legacy | General Ubuntu Docker/helper LXC | TBD | `/main/docker -> /docker`; `/data/media -> /media` | TBD |
@@ -64,16 +66,18 @@ For GPU passthrough to media/Jellyfin/Tdarr containers, see [`../services/media-
 | 102 | jellyfin | `192.168.1.104` | Community Scripts: verify exact script | Separate Jellyfin LXC | 8096 Jellyfin HTTP | `/data/library -> /media`; `/data/immich -> /immich` (read-only); `/dev/dri`; optional USB/serial mappings | [`../services/media-arr/Multimedia-Setup.md`](../services/media-arr/Multimedia-Setup.md) |
 | 103 | jellyseerr | `192.168.1.105` | Community Scripts: verify exact script | Jellyseerr requests UI | 5055 Jellyseerr | `/main/docker -> /docker`; optional USB/serial mappings | [`../services/media-arr/Multimedia-Setup.md`](../services/media-arr/Multimedia-Setup.md) |
 | 104 | vaultwarden | `192.168.1.106` | Community Scripts: verify exact script | Password manager | 80/8080 internally; proxied by Caddy/Tunnel | app data path TBD; optional USB/serial mappings | TBD |
-| 105 | n8n | `192.168.1.107` | Community Scripts: verify exact script | Automation workflows | 5678 n8n | `/dev/dri/*` if needed; optional USB/serial mappings | TBD |
-| 106 | redis | `192.168.1.108` | Community Scripts: verify exact script | Redis database/cache | 6379 Redis | optional USB/serial mappings | TBD |
+| 105 | redis | `192.168.1.107` | Community Scripts | Redis database/cache | 6379 Redis | — | LAN only |
+| 106 | webstack | `192.168.1.108` | Docker LXC | Shared web services | 3000 GitHub Release Monitor; 8000 Apprise | App data in CT | — |
 | 107 | omniroute | `192.168.1.109` | Manual repo script | AI model router/OpenAI-compatible API gateway | 20128 dashboard and `/v1` API | `/root/.omniroute` data on rootfs unless bind-mounted later | [`../services/omniroute/README.md`](../services/omniroute/README.md), [`../automation/pve/create-omniroute-lxc.sh`](../automation/pve/create-omniroute-lxc.sh) |
-| 109 | wizarr | `192.168.1.119` | Community Scripts: Wizarr | Jellyfin/Plex/Emby user invites and onboarding | 5690 Wizarr HTTP | app data under `/opt/wizarr`; optional USB/serial mappings | Community Scripts Wizarr |
+| 109 | wizarr | `192.168.1.111` | Community Scripts: Wizarr | Jellyfin/Plex/Emby user invites and onboarding | 5690 Wizarr HTTP | app data under `/opt/wizarr`; optional USB/serial mappings | Community Scripts Wizarr |
 | 110 | mealie | `192.168.1.112` | Manual documented setup | Recipe manager, meal planner, daily meal suggestion API | 9925 Mealie; 8777 daily random meal fallback API | `/opt/mealie/data`; `/opt/daily-meal` | Dedicated service guide TBD |
 | 111 | speedtest | `192.168.1.113` | Community Scripts / manual service tuning | Speedtest Tracker | app port as installed; proxied/linked in Homepage | app data path TBD | Dedicated service guide TBD |
 | 114 | proxmox-mcp-plus | `192.168.1.116` | Docker/MCP service in LXC | Proxmox MCP Plus endpoint for Hermes | 8000 MCP HTTP | Docker data path TBD | [`../agent/hermes/README.md`](../agent/hermes/README.md) |
 | 115 | esp32 | `192.168.1.117` | Manual app LXC | ESP32 / Mini Happie Manager | 8080 web UI | app data path TBD | Dedicated service guide TBD |
 | 116 | openviking | `192.168.1.118` | OpenViking service LXC | OpenViking knowledge base/API | 1933 HTTP API | `/opt/openviking`, `/root/.openviking` | Dedicated service guide TBD |
-| 117 | immich | `192.168.1.120` | Community Scripts: Immich | Photo and video library with Intel OpenVINO ML | 2283 Immich HTTP | `/data/immich -> /opt/immich/upload`; `/dev/dri/*` | Community Scripts Immich |
+| 117 | immich | `192.168.1.119` | Community Scripts: Immich | Photo and video library with Intel OpenVINO ML | 2283 Immich HTTP | `/data/immich -> /opt/immich/upload`; `/dev/dri/*` | Community Scripts Immich |
+| 118 | vexa | `192.168.1.120` | Docker LXC | AI meeting notetaker (stopped) | 13000 HTTP | App data in CT | — |
+| 119 | stirling-pdf | `192.168.1.121` | Community Scripts: Stirling-PDF | PDF editing and conversion | 8080 HTTP | `/opt/Stirling-PDF` | `ilovepdf.liftlab.dev` via tunnel |
 | 201 | proxy | `192.168.1.201` | Community Scripts: Caddy, then post-install Cloudflare Tunnel/MCP | Caddy reverse proxy + Cloudflare Tunnel/MCP | 80 HTTP; 443 HTTPS; 2019 Caddy admin if enabled; cloudflared outbound | `/etc/caddy`; Caddy/Cloudflare env and tunnel credentials | [`../infrastructure/proxy/Access-Setup.md`](../infrastructure/proxy/Access-Setup.md), [`../infrastructure/proxy/config/Caddyfile.example`](../infrastructure/proxy/config/Caddyfile.example) |
 | 250 | pbs | `192.168.1.250` | Community Scripts: verify exact script | Proxmox Backup Server | 8007 PBS UI/API | `/main/backup -> /backup`; optional USB/serial mappings | TBD |
 
@@ -123,8 +127,8 @@ qBittorrent rebuild note: configure qBittorrent so torrent traffic only operates
 | Service | LXC | Internal URL | Public/proxied hostname pattern | Notes |
 |---|---|---|---|---|
 | Vaultwarden | `vaultwarden` / `192.168.1.106` | `http://192.168.1.106:<vaultwarden-port>` | `vaultwarden.<domain>` | Exact internal port depends on Community Script install |
-| n8n | `n8n` / `192.168.1.107` | `http://192.168.1.107:5678` | `n8n.<domain>` | Homepage check URL |
-| Redis | `redis` / `192.168.1.108` | `192.168.1.108:6379` | internal only | Do not expose publicly |
+| n8n | No current origin | — | `n8n.<domain>` | Tunnel returns 404 until an origin is configured |
+| Redis | `redis` / `192.168.1.107` | `192.168.1.107:6379` | internal only | Do not expose publicly |
 | Mealie | `mealie` / `192.168.1.112` | `http://192.168.1.112:9925` | `mealie.<domain>` / current `mealie.liftlab.dev` | Cloudflare Tunnel route; recipe manager and meal planner |
 | Daily meal fallback API | `mealie` / `192.168.1.112` | `http://192.168.1.112:8777` | internal dashboard custom API only | Deterministic random daily meal until Mealie meal plans are populated |
 | Speedtest Tracker | `speedtest` / `192.168.1.113` | app URL as installed | linked/widget in Homepage | Homepage widget uses API token stored only in live Homepage env |
