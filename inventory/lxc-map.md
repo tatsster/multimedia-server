@@ -127,7 +127,6 @@ qBittorrent rebuild note: configure qBittorrent so torrent traffic only operates
 | Service | LXC | Internal URL | Public/proxied hostname pattern | Notes |
 |---|---|---|---|---|
 | Vaultwarden | `vaultwarden` / `192.168.1.106` | `http://192.168.1.106:<vaultwarden-port>` | `vaultwarden.<domain>` | Exact internal port depends on Community Script install |
-| n8n | No current origin | — | `n8n.<domain>` | Tunnel returns 404 until an origin is configured |
 | Redis | `redis` / `192.168.1.107` | `192.168.1.107:6379` | internal only | Do not expose publicly |
 | Mealie | `mealie` / `192.168.1.112` | `http://192.168.1.112:9925` | `mealie.<domain>` / current `mealie.liftlab.dev` | Cloudflare Tunnel route; recipe manager and meal planner |
 | Daily meal fallback API | `mealie` / `192.168.1.112` | `http://192.168.1.112:8777` | internal dashboard custom API only | Deterministic random daily meal until Mealie meal plans are populated |
@@ -145,8 +144,8 @@ qBittorrent rebuild note: configure qBittorrent so torrent traffic only operates
 | `/data/general` | selected LXCs | `/mnt/general` | General shared dataset | Standard bind mount pattern from [`../infrastructure/proxmox/Homelab-Setup.md`](../infrastructure/proxmox/Homelab-Setup.md) |
 | `/root/.omniroute` | `omniroute` | `/root/.omniroute` | OmniRoute DB, backups, call logs | Currently on rootfs unless later moved to dataset |
 | `/etc/caddy` | `proxy` | `/etc/caddy` | Caddyfile and Caddy state/config | Pair with Cloudflare env/tunnel backup notes |
-| `/dev/dri/card0` | media/Jellyfin/Tdarr/n8n where needed | `/dev/dri/card0` | GPU passthrough | Preserve cgroup/device config when rebuilding |
-| `/dev/dri/renderD128` | media/Jellyfin/Tdarr/n8n where needed | `/dev/dri/renderD128` | GPU render passthrough | Preserve cgroup/device config when rebuilding |
+| `/dev/dri/card0` | media/Jellyfin/Tdarr where needed | `/dev/dri/card0` | GPU passthrough | Preserve cgroup/device config when rebuilding |
+| `/dev/dri/renderD128` | media/Jellyfin/Tdarr where needed | `/dev/dri/renderD128` | GPU render passthrough | Preserve cgroup/device config when rebuilding |
 | `/dev/ttyUSB*`, `/dev/ttyACM*`, `/dev/serial/by-id` | selected Community Scripts LXCs | matching `/dev/...` path | Optional USB/serial passthrough | Copy from live CT config only if still needed |
 
 Bind mount config example:

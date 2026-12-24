@@ -53,8 +53,7 @@ flowchart TB
     jellyfin[CT 102 Jellyfin - 192.168.1.104:8096]
     jellyseerr[CT 103 Jellyseerr - 192.168.1.105:5055]
     vaultwarden[CT 104 Vaultwarden - 192.168.1.106]
-    n8n[CT 105 n8n - 192.168.1.107:5678]
-    redis[CT 106 Redis - 192.168.1.108:6379]
+    redis[CT 105 Redis - 192.168.1.107:6379]
     omniroute[CT 107 OmniRoute - 192.168.1.109:20128]
     hermes[CT 108 Hermes - 192.168.1.110]
     homepage[CT 112 Homepage - 192.168.1.114:3000]
@@ -75,7 +74,6 @@ flowchart TB
   caddy --> jellyfin
   caddy --> jellyseerr
   caddy --> vaultwarden
-  caddy --> n8n
   caddy --> hermes
   caddy --> omniroute
 

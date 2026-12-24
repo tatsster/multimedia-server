@@ -131,11 +131,6 @@
         href: https://vaultwarden.liftlab.dev
         description: Password vault
 
-    - n8n:
-        icon: n8n.png
-        href: https://n8n.liftlab.dev
-        description: Automation
-
     - Vexa:
         icon: google-meet.png
         href: https://vexa.liftlab.dev

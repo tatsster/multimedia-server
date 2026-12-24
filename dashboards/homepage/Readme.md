@@ -135,7 +135,7 @@ Current config groups:
 - `Infrastructure`: Proxmox VE, PBS, OmniRoute Usage, Glances
 - `Media`: Jellyfin, Jellyseerr, Speedtest Tracker, SyncTube, Immich
 - `AI`: OmniRoute, OpenViking, Proxmox MCP Plus
-- `Apps`: VaultWarden, n8n, Vexa, Finder, [Stirling-PDF](https://ilovepdf.liftlab.dev) (PDF tools and page-to-image conversion)
+- `Apps`: VaultWarden, Vexa, Finder, [Stirling-PDF](https://ilovepdf.liftlab.dev) (PDF tools and page-to-image conversion)
 - `Ops`: Dockge, Beszel, Glances, Release Watcher, ESP32 Manager
 - `Arr-suite`: Radarr, Sonarr, Prowlarr, qBittorrent, Bazarr, Tdarr, FlareSolverr, Wizarr
 

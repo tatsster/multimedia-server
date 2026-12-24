@@ -61,9 +61,6 @@ memory:
   nudge_interval: 30
   flush_min_turns: 12
 
-# Current target from the inventory:
-#   HINDSIGHT_API_URL=http://192.168.1.111:8888
-
 # Delegation is enabled at the platform/toolset level. Keep child settings simple
 # unless intentionally tuning subagent behavior.
 delegation:

@@ -162,7 +162,6 @@ Current live private endpoints used by this homelab:
 
 ```text
 OMNIROUTE_BASE_URL=http://192.168.1.109:20128/v1
-HINDSIGHT_API_URL=http://192.168.1.111:8888
 PROXMOX_HOST=https://192.168.1.101:8006
 ```
 
